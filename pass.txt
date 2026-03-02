@@ -1,0 +1,5 @@
+INSERT INTO Users (Username, Password, Role, Created_At)
+VALUES 
+('Admin_Owner01', 'Vlt-82#K7m!Xp', 'Owner', CURRENT_TIMESTAMP),
+('Staff_Ops_Team', 'Trk-44@Nm9$Lq', 'Staff', CURRENT_TIMESTAMP),
+('CA_Audit_Secure', 'Fnc-21^Bv5*Rt', 'CA', CURRENT_TIMESTAMP);

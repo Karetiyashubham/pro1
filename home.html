@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patidar Enterprises Accounting | Master Cloud ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navbar-height: 70px;
+            --primary-blue: #2563eb;
+            --brand-green: #10b981;
+            --brand-red: #ef4444;
+            --brand-orange: #f59e0b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
+
+        /* --- CLOUD TOP BAR --- */
+        .header-container {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--navbar-height);
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 1000;
+        }
+        .brand-section { display: flex; align-items: center; gap: 12px; min-width: 300px; }
+        .logo-icon { background: var(--primary-blue); color: white; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+
+        /* SEARCH BAR WITH QUICK ADD */
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; max-width: 500px; }
+        .search-box {
+            width: 100%; background: #f1f5f9; border-radius: 10px; padding: 6px 12px;
+            display: flex; align-items: center; border: 1px solid transparent; position: relative;
+        }
+        .search-box input { background: transparent; border: none; outline: none; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        .quick-add-container { position: relative; margin-left: 8px; }
+        .add-btn {
+            background: var(--primary-blue); color: white; border: none; 
+            width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+            font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .add-btn:hover { background: #1d4ed8; transform: scale(1.05); }
+
+        /* DROPDOWN MENU */
+        .dropdown-menu {
+            display: none; position: absolute; right: 0; top: 40px;
+            background: white; min-width: 240px; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid var(--border-color);
+            z-index: 1100; padding: 8px 0;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-header { padding: 10px 16px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid #f1f5f9; }
+        .dropdown-item {
+            padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+            text-decoration: none; color: var(--text-main); font-size: 13px; font-weight: 500;
+            transition: background 0.2s; cursor: pointer;
+        }
+        .dropdown-item:hover { background: #f8fafc; color: var(--primary-blue); }
+        .dropdown-item i { font-style: normal; font-size: 16px; }
+
+        .meta-section { display: flex; align-items: center; gap: 24px; min-width: 320px; justify-content: flex-end; }
+        .system-clock { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary-blue); background: #eff6ff; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--border-color); padding-left: 20px; }
+        .avatar { width: 36px; height: 36px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+
+        /* --- NAVIGATION --- */
+        .nav-bar {
+            position: fixed; top: var(--navbar-height); left: 0; right: 0;
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; padding: 0 24px; gap: 8px; z-index: 999; overflow-x: auto;
+        }
+        .nav-link { padding: 16px 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .nav-link.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+
+        /* --- CONTENT AREA --- */
+        .main-content { margin-top: 135px; padding: 32px; max-width: 1400px; margin-left: auto; margin-right: auto; }
+        .dashboard-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 20px; }
+        
+        .control-group { display: flex; gap: 15px; align-items: center; }
+        .toggle-container { background: #e2e8f0; padding: 4px; border-radius: 8px; display: flex; gap: 4px; }
+        .btn-toggle { border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-muted); background: transparent; transition: 0.2s; }
+        .btn-toggle.active { background: white; color: var(--primary-blue); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        /* DISPLAY MODES */
+        .mode-section { display: none; animation: fadeIn 0.3s ease-in; }
+        .mode-section.active { display: grid; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* GRID STYLES */
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); position: relative; }
+        .stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 22px; font-weight: 700; margin-top: 10px; color: var(--text-main); }
+        .trend { font-size: 11px; font-weight: 600; margin-left: 5px; }
+
+        /* GRAPH STYLES */
+        .graph-grid { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+        .graph-card { background: white; padding: 24px; border-radius: 12px; border: 1px solid var(--border-color); min-height: 300px; display: flex; flex-direction: column; }
+        .bar-chart-area { flex-grow: 1; display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; padding-top: 40px; border-bottom: 2px solid var(--border-color); }
+        .bar-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .bar { width: 80%; max-width: 45px; background: var(--primary-blue); border-radius: 4px 4px 0 0; position: relative; transition: height 0.8s ease; }
+        .bar::after { content: attr(data-label); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .bar-name { margin-top: 10px; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    </style>
+</head>
+<body onload="startTime()">
+
+    <header class="header-container">
+        <div class="brand-section">
+            <div class="logo-icon">PE</div>
+            <h1 class="brand-title">Patidar Enterprises</h1>
+        </div>
+        
+        <div class="search-wrapper">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" placeholder="Search accounts, transactions, GST ledger...">
+                
+                <div class="quick-add-container">
+                    <button class="add-btn" id="quickAddBtn" onclick="toggleDropdown()">+</button>
+                    <div id="quickAddMenu" class="dropdown-menu">
+                        <div class="dropdown-header">New Transaction</div>
+                        <a class="dropdown-item" href="{{ url_for('capital') }}">
+    <i>💰</i> Capital Investment
+</a>
+					    <a class="dropdown-item" href="{{ url_for('drawings') }}">
+    <i>💸</i> Owner's Drawings
+</a>
+                      <a class="dropdown-item" href="{{ url_for('payroll') }}">
+    <i>👔</i> Payroll/Wages Expense
+</a>		
+
+<a class="dropdown-item" href="{{ url_for('rent') }}">
+    <i>🏠</i> Rent Expense
+</a>
+
+
+<a class="dropdown-item" href="{{ url_for('utility') }}">
+    <i>⚡</i> Utility Expense
+</a>
+
+<a class="dropdown-item" href="{{ url_for('insurance') }}">
+    <i>🛡️</i> Insurance Expense
+</a>
+                        
+                   
+                        <a class="dropdown-item" href="{{ url_for('advertising') }}">
+    <i>📢</i> Advertising Expense
+</a>
+                       <div class="dropdown-item" onclick="window.location.href='/installation'">
+    <i>🛠️</i> Installation Revenue
+</div>
+                      <div class="dropdown-item" onclick="window.location.href='/purchase'">
+    <i>📦</i> Purchase Stock
+	
+</div>
+
+                     <div class="dropdown-item" onclick="window.location.href='/sell_stock'">
+    <i>📦</i> sell Stock
+	
+</div> 
+            
+                       <div class="dropdown-item" onclick="window.location.href='/asset_entry'">
+    <i>🏢</i> Add Asset
+</div>
+
+<div class="dropdown-item" onclick="window.location.href='/bank_cash'">
+    <i>💰 ➔ 💸</i> Bank to Cash
+</div>
+<div class="dropdown-item" onclick="window.location.href='/cash_bank'">
+    <i>💸 ➔ 💰</i> Cash to Bank
+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="meta-section">
+            <div id="clock" class="system-clock">00:00:00 AM</div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <span class="user-name" style="display: block; font-size: 14px; font-weight: 600;">Raj Patidar</span>
+                    <span style="font-size: 11px; color: var(--text-muted);"><h1>Welcome, {{ name }}!</h1></span>
+                </div>
+                <div class="avatar">RP</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <a href="{{ url_for('home') }}" class="nav-link active">Dashboard</a>
+        <a href="{{ url_for('accounting') }}" class="nav-link">Accounting</a>
+        <a href="{{ url_for('gst_module') }}" class="nav-link">GST Management</a>
+        
+        <a href="{{ url_for('report_module') }}" class="nav-link">Financial Reports</a>
+       
+        <a href="{{ url_for('client_module') }}" class="nav-link">Client report</a>
+        <a href="{{ url_for('vendor_module') }}" class="nav-link">Vendor report</a>
+    </nav>
+
+    <main class="main-content">
+        <div class="dashboard-header">
+            <div>
+                <h2 style="font-size: 22px;">Financial Intelligence</h2>
+                <p style="font-size: 13px; color: var(--text-muted);">Real-time tracking of Patidar Enterprises</p>
+            </div>
+            
+            <div class="control-group">
+                <div class="toggle-container">
+                    <button class="btn-toggle active" onclick="setMode('number', this)">Number Mode</button>
+                    
+                </div>
+                <div class="toggle-container">
+                    <button class="btn-toggle" onclick="setRange(this)">Q!</button>
+                    <button class="btn-toggle" onclick="setRange(this)">Q!!</button>
+                    <button class="btn-toggle" onclick="setRange(this)">Q!!!</button>
+                    <button class="btn-toggle active" onclick="setRange(this)">1 year</button> 
+                </div>
+            </div>
+        </div>
+
+        <div id="number-mode" class="mode-section active stats-grid">
+            <div class="stat-card" style="border-top: 4px solid var(--brand-green);">
+                <div class="stat-label">Bank + cash Balance</div>
+                <div class="stat-value">
+			₹ {{ "{:,.2f}".format(
+    (cash_val | default(0) | float) + 
+    (bank_val | default(0) | float) + 
+    ((total_sales_value | default(0) | float) * 1.25) + 
+    (installation_revenue | default(0) | float) +
+    (interest | default(0) | float) -
+    (draw_val | default(0) | float) - 
+    (ads | default(0) | float) - 
+    (total_val | default(0) | float) - 
+    (ins | default(0) | float) - 
+    (wages | default(0) | float) - 
+    (rent | default(0) | float) - 
+    (utility | default(0) | float) - 
+    (total_purchase_value | default(0) | float)
+) }}
+	
+	</div>
+            </div>
+          
+            <div class="stat-card">
+                <div class="stat-label">Total Assets</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(total_val | float) }} <span class="trend" style="color:var(--brand-green)">↑ 0.00%</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Debt</div>
+                <div class="stat-value" style="color: var(--brand-red);">₹0 <span class="trend">↓ 0.00%</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Net Profit</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)+(installation_revenue | float)-(rent | float)-(utility | float)) }} <span class="trend" style="color:var(--brand-green)">↑ 8%</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Debt-to-Asset Ratio</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(bank_val | float) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">GST Tax Liability</div>
+                <div class="stat-value" style="color: var(--brand-orange);">₹{{ "{:,.2f}".format(bank_val | float) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Account Receivables</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(bank_val | float) }}</div>
+            </div>
+        </div>
+
+        <div id="graph-mode" class="mode-section graph-grid">
+            <div class="graph-card">
+                <div class="stat-label">Liquidity Distribution (Cash vs Bank)</div>
+                <div class="bar-chart-area">
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 85%; background: var(--brand-green);" data-label="1.24 Cr"></div>
+                        <span class="bar-name">Bank Cash</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 15%; background: var(--brand-orange);" data-label="8.15 L"></div>
+                        <span class="bar-name">Hand Cash</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="graph-card">
+                <div class="stat-label">Solvency: Assets vs Debt</div>
+                <div class="bar-chart-area">
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 90%; background: var(--primary-blue);" data-label="2.15 Cr"></div>
+                        <span class="bar-name">Total Assets</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 20%; background: var(--brand-red);" data-label="18.4 L"></div>
+                        <span class="bar-name">Total Debt</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="graph-card">
+                <div class="stat-label">Annual Net Profit Trend</div>
+                <div class="bar-chart-area">
+                    <div class="bar-wrapper"><div class="bar" style="height: 40%;" data-label="22L"></div><span class="bar-name">2023</span></div>
+                    <div class="bar-wrapper"><div class="bar" style="height: 65%;" data-label="28L"></div><span class="bar-name">2024</span></div>
+                    <div class="bar-wrapper"><div class="bar" style="height: 85%; background: var(--brand-green);" data-label="32L"></div><span class="bar-name">2025</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dropdown Toggle
+        function toggleDropdown() {
+            document.getElementById("quickAddMenu").classList.toggle("show");
+        }
+
+        function selectAction(action) {
+            alert("Redirecting to: " + action + " form...");
+            document.getElementById("quickAddMenu").classList.remove("show");
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('#quickAddBtn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-menu");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // Toggle Between Number and Graph Mode
+        function setMode(mode, btn) {
+            document.querySelectorAll('.btn-toggle').forEach(b => {
+                if(b.innerText.includes("Mode")) b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            
+            document.getElementById('number-mode').classList.remove('active');
+            document.getElementById('graph-mode').classList.remove('active');
+            document.getElementById(mode + '-mode').classList.add('active');
+        }
+
+        // Range Selector UI
+        function setRange(btn) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Real-time Master Clock
+        function startTime() {
+            const today = new Date();
+            let h = today.getHours(), m = today.getMinutes(), s = today.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            document.getElementById('clock').innerHTML = h + ":" + m + ":" + s + " " + ampm;
+            setTimeout(startTime, 1000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Report | Patidar Enterprises ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navbar-height: 70px;
+            --primary-blue: #2563eb;
+            --brand-green: #10b981;
+            --brand-red: #ef4444;
+            --brand-orange: #f59e0b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #2980b9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
+
+        /* --- ERP HEADER & NAV (Inherited) --- */
+        .header-container {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--navbar-height);
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 1000;
+        }
+        .brand-section { display: flex; align-items: center; gap: 12px; min-width: 300px; }
+        .logo-icon { background: var(--primary-blue); color: white; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; max-width: 450px; }
+        .search-box-header {
+            width: 100%; background: #f1f5f9; border-radius: 10px; padding: 10px 16px;
+            display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .search-box-header input { background: transparent; border: none; outline: none; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        .meta-section { display: flex; align-items: center; gap: 24px; min-width: 320px; justify-content: flex-end; }
+        .system-clock { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary-blue); background: #eff6ff; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--border-color); padding-left: 20px; }
+        .avatar { width: 36px; height: 36px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+
+        .nav-bar {
+            position: fixed; top: var(--navbar-height); left: 0; right: 0;
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; padding: 0 24px; gap: 8px; z-index: 999; overflow-x: auto;
+        }
+        .nav-link { padding: 16px 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .nav-link.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+
+        /* --- VENDOR REPORT CONTENT AREA --- */
+        .main-content { margin-top: 135px; padding: 32px; max-width: 1200px; margin-left: auto; margin-right: auto; }
+        
+        .report-container { background: #fff; padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+
+        /* Action Bar */
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #eee; align-items: center; }
+        .report-search { flex-grow: 1; min-width: 250px; }
+        .report-search input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        
+        .btn-group { display: flex; gap: 8px; }
+        button { cursor: pointer; padding: 10px 15px; border: none; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; transition: 0.2s; }
+        .btn-import { background: #8e44ad; }
+        .btn-export { background: var(--brand-green); }
+        .btn-print { background: var(--text-main); }
+        .btn-print-sel { background: var(--primary-blue); }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Header & Summary */
+        .report-header-inner { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary-blue); padding-bottom: 20px; margin-bottom: 30px; }
+        .summary-box { display: flex; justify-content: space-between; margin-top: 20px; padding: 20px; background: #f1f5f9; border-radius: 8px; }
+        .summary-item span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+        .summary-item strong { font-size: 1.4em; color: var(--primary-blue); }
+
+        /* Table Design */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background-color: #f8fafc; color: var(--text-main); text-align: left; padding: 14px; border-bottom: 2px solid var(--border-color); font-size: 13px; font-weight: 700; }
+        td { padding: 14px; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); }
+        tr:hover { background-color: #fcfcfc; }
+        tr.hidden { display: none; }
+        
+        .status-paid { color: var(--brand-green); font-weight: 600; background: #ecfdf5; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .status-pending { color: var(--brand-orange); font-weight: 600; background: #fffbeb; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+
+        .footer-note { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted); text-align: center; }
+
+        /* Print Specifics */
+        @media print {
+            .header-container, .nav-bar, .action-bar, .no-print { display: none !important; }
+            .main-content { margin-top: 0; padding: 0; }
+            .report-container { border: none; box-shadow: none; width: 100%; }
+            tr.not-selected-for-print { display: none !important; }
+        }
+    </style>
+</head>
+<body onload="startTime()">
+
+    <header class="header-container">
+        <div class="brand-section">
+            <div class="logo-icon">PE</div>
+            <h1 class="brand-title">Patidar Enterprises</h1>
+        </div>
+        <div class="search-wrapper">
+            <div class="search-box-header">
+                <span>🔍</span>
+                <input type="text" placeholder="Search accounts, transactions, GST ledger...">
+            </div>
+        </div>
+        <div class="meta-section">
+            <div id="clock" class="system-clock">00:00:00 AM</div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <span class="user-name" style="display: block; font-size: 14px; font-weight: 600;">Raj Patidar</span>
+                    <span style="font-size: 11px; color: var(--text-muted);"><h1>Welcome, {{ name }}!</h1></span>
+                </div>
+                <div class="avatar">RP</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+    <a href="{{ url_for('home') }}" class="nav-link">Dashboard</a>
+    <a href="{{ url_for('accounting') }}" class="nav-link">Accounting</a>
+    <a href="{{ url_for('gst_module') }}" class="nav-link">GST Management</a>
+    
+    <a href="{{ url_for('report_module') }}" class="nav-link">Financial Reports</a>
+
+	
+	<a href="{{ url_for('client_module') }}" class="nav-link">Client report</a>
+    <a href="{{ url_for('vendor_module') }}" class="nav-link active">Vendor report</a>
+	</nav>
+
+    <main class="main-content">
+        <div class="report-container">
+            <div class="report-header-inner">
+                <div>
+                    <h2 style="color: var(--primary-blue); font-size: 24px;">Vendor Ledger Report</h2>
+                    <p style="font-size: 13px; color: var(--text-muted);">Quality Supply & Logistics Solutions</p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-weight: 700; color: var(--text-main);">FISCAL YEAR 2025-26</span>
+                    <p style="font-size: 12px; color: var(--text-muted);">Generated: Jan 07, 2026</p>
+                </div>
+            </div>
+
+            <div class="action-bar no-print">
+                <div class="report-search">
+                    <input type="text" id="vendorSearch" placeholder="Search vendor name, category, or status..." onkeyup="filterVendors()">
+                </div>
+                <div class="btn-group">
+                    <input type="file" id="importCsv" style="display:none" accept=".csv" onchange="handleImport(this)">
+                    <button class="btn-import" onclick="document.getElementById('importCsv').click()">Import CSV</button>
+                    <button class="btn-export" onclick="exportToCSV()">Export CSV</button>
+                    <button class="btn-print" onclick="window.print()">Print All</button>
+                    <button class="btn-print-sel" onclick="printSelected()">Print Selected</button>
+                </div>
+            </div>
+
+        
+
+<table id="vendorTable">
+    <thead>
+        <tr>
+            <th class="no-print"><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)"></th>
+            <th>ID</th>
+            <th>Purchase Date</th>
+            <th>Vendor Name</th>
+            <th>Item Details</th>
+            <th>Payment Mode</th>
+            <th>Amount (₹)</th>
+        </tr>
+    </thead>
+    <tbody id="vendorBody">
+        {% for row in sales %}
+        <tr class="vendor-row">
+            <td class="no-print">
+                <input type="checkbox" class="vendor-checkbox" value="{{ row.id }}">
+            </td>
+            <td>{{ row.id }}</td>
+            <td>{{ row.purchase_date.strftime('%d-%b-%Y') if row.purchase_date else 'N/A' }}</td>
+            <td><strong>{{ row.supplier_name }}</strong></td>
+            <td>{{ row.item_details }}</td>
+            <td><span class="badge">{{ row.payment_mode }}</span></td>
+            <td>{{ "{:,.2f}".format(row.amount|float) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" style="text-align: center; padding: 20px;">
+                <strong>No purchase data found in stock_purchase.</strong><br>
+                <small>Please check if the database table is populated.</small>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+            <div class="footer-note">
+                &copy; 2026 Patidar Enterprises | Internal Accounting Document | Confidential
+            </div>
+        </div>
+    </main>
+
+    <script>
+		function toggleSelectAll(source) {
+    const checkboxes = document.querySelectorAll('.vendor-checkbox');
+    checkboxes.forEach(cb => cb.checked = source.checked);
+}
+
+function printSelected() {
+    // Hide rows that are NOT checked before printing
+    const rows = document.querySelectorAll('.vendor-row');
+    rows.forEach(row => {
+        const checkbox = row.querySelector('.vendor-checkbox');
+        if (!checkbox.checked) {
+            row.classList.add('no-print'); // CSS: .no-print { display: none !important; }
+        }
+    });
+    
+    window.print();
+    
+    // Restore rows after printing
+    rows.forEach(row => row.classList.remove('no-print'));
+}
+	
+	
+        // --- Real-time Master Clock ---
+        function startTime() {
+            const today = new Date();
+            let h = today.getHours(), m = today.getMinutes(), s = today.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            document.getElementById('clock').innerHTML = h + ":" + m + ":" + s + " " + ampm;
+            setTimeout(startTime, 1000);
+        }
+
+        // --- Search Functionality ---
+        function filterVendors() {
+            const input = document.getElementById('vendorSearch');
+            const filter = input.value.toLowerCase();
+            const rows = document.querySelectorAll('#vendorBody tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.classList.toggle('hidden', !text.includes(filter));
+            });
+            updateCount();
+        }
+
+        // --- Table Helpers ---
+        function toggleSelectAll(source) {
+            const checkboxes = document.querySelectorAll('.row-check');
+            checkboxes.forEach(cb => cb.checked = source.checked);
+        }
+
+        function updateCount() {
+            const count = document.querySelectorAll('#vendorBody tr:not(.hidden)').length;
+            document.getElementById('totalVendors').innerText = count;
+        }
+
+        // --- CSV Export ---
+        function exportToCSV() {
+            let csv = [];
+            const rows = document.querySelectorAll("table tr");
+            for (let i = 0; i < rows.length; i++) {
+                if (rows[i].classList.contains('hidden')) continue;
+                let row = [], cols = rows[i].querySelectorAll("td, th");
+                for (let j = 1; j < cols.length; j++) 
+                    row.push('"' + cols[j].innerText + '"');
+                csv.push(row.join(","));
+            }
+            const csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+            const downloadLink = document.createElement("a");
+            downloadLink.download = "PE_Vendor_Report.csv";
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.click();
+        }
+
+        // --- Print Selected ---
+        function printSelected() {
+            const rows = document.querySelectorAll('#vendorBody tr');
+            let selectedAny = false;
+            rows.forEach(row => {
+                const cb = row.querySelector('.row-check');
+                if (!cb.checked) row.classList.add('not-selected-for-print');
+                else selectedAny = true;
+            });
+
+            if (!selectedAny) {
+                alert("Please select vendors to print.");
+                rows.forEach(row => row.classList.remove('not-selected-for-print'));
+                return;
+            }
+            window.print();
+            rows.forEach(row => row.classList.remove('not-selected-for-print'));
+        }
+
+        // --- CSV Import ---
+        function handleImport(input) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split('\n');
+                const body = document.getElementById('vendorBody');
+                lines.forEach((line, index) => {
+                    if (index === 0 || line.trim() === "") return;
+                    const cols = line.split(',');
+                    if (cols.length < 5) return;
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td class="no-print"><input type="checkbox" class="row-check"></td>
+                        <td style="font-weight:600;">${cols[0].replace(/"/g, '')}</td>
+                        <td>${cols[1].replace(/"/g, '')}</td>
+                        <td>${cols[2].replace(/"/g, '')}</td>
+                        <td>${cols[3].replace(/"/g, '')}</td>
+                        <td><span class="${cols[4].toLowerCase().includes('paid') ? 'status-paid' : 'status-pending'}">${cols[4].replace(/"/g, '')}</span></td>
+                    `;
+                    body.appendChild(newRow);
+                });
+                updateCount();
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

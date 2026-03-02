@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Accounting | Installation Revenue</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --success-dark: #059669; --bg: #f8fafc; --border: #e2e8f0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); padding: 40px 20px; }
+        .container { max-width: 900px; margin: auto; }
+        .card { background: #fff; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .card-header { background: #ecfdf5; padding: 15px 25px; border-bottom: 1px solid var(--border); color: var(--success-dark); font-weight: 700; text-transform: uppercase; }
+        .form-body { padding: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .field-group { display: flex; flex-direction: column; }
+        .field-group label { font-size: 0.75rem; font-weight: 700; margin-bottom: 8px; color: #64748b; text-transform: uppercase; }
+        input, select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+        .btn-row { padding: 20px 30px; background: #fafafa; border-top: 1px solid var(--border); display: flex; gap: 15px; }
+        .btn-save { padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; background: var(--success-dark); color: white; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">Revenue Entry: Solar Installation</div>
+        <form action="/installation" method="POST">
+            <div class="form-body">
+                <div class="field-group">
+                    <label>Installation Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="field-group">
+                    <label>Client Name</label>
+                    <input type="text" name="client_name" placeholder="Full Name / Company" required>
+                </div>
+                <div class="field-group">
+                    <label>System Capacity</label>
+                    <input type="text" name="capacity" placeholder="e.g. 5kW">
+                </div>
+                <div class="field-group">
+                    <label>Payment Mode</label>
+                    <select name="mode">
+                        
+                        <option value="Online/NEFT">bank</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>Total Amount Received</label>
+                    <input type="number" step="0.01" name="amount" required>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn btn-save">Record Revenue</button>
+                <a href="/home" style="text-decoration:none; color:#64748b; padding-top:10px;">CLEAR</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

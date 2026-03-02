@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital CA - Owner Drawings</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px; 
+        }
+
+        .form-container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+            width: 100%; 
+            max-width: 400px; 
+            border-top: 6px solid #e74c3c; /* Red color for outgoing funds */
+        }
+
+        h2 { 
+            color: #2c3e50; 
+            font-size: 1.25rem; 
+            margin-bottom: 25px; 
+            text-align: center; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            border-bottom: 1px solid #edf2f7;
+            padding-bottom: 15px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: #4a5568; 
+            font-size: 0.85rem; 
+            text-transform: uppercase;
+        }
+
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #cbd5e0; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            font-size: 1rem; 
+            color: #2d3748;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+
+        .btn-withdraw { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #e74c3c; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            transition: background 0.3s ease;
+        }
+
+        .btn-withdraw:hover { background-color: #c0392b; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #718096;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .back-link:hover { color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Voucher: Owner Drawings</h2>
+    
+    <form action="{{ url_for('drawings') }}" method="POST">
+        <div class="form-group">
+            <label>Withdrawal Date</label>
+            <input type="date" id="draw-date" name="draw_date" required>
+        </div>
+
+        <div class="form-group">
+            <label>Payment Source</label>
+            <select name="draw_mode">
+                <option value="Hand Cash">Cash</option>
+                <option value="Bank Account">Bank</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" name="amount" step="0.01" placeholder="0.00" required>
+        </div>
+
+        <button type="submit" class="btn-withdraw">RECORD WITHDRAWAL</button>
+        <a href="{{ url_for('home') }}" class="back-link">← Back to Dashboard</a>
+    </form>
+</div>
+
+<script>
+    const dateInput = document.getElementById('draw-date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.value = today;
+    dateInput.setAttribute('max', today);
+</script>
+
+</body>
+</html>

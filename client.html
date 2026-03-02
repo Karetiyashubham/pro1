@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Master - Patidar Enterprises</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navbar-height: 70px;
+            --primary-blue: #2563eb;
+            --brand-green: #10b981;
+            --brand-red: #ef4444;
+            --brand-orange: #f59e0b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            /* Legacy compatibility for the table */
+            --primary: #2c3e50; 
+            --accent: #2980b9; 
+            --success: #27ae60; 
+            --danger: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
+
+        /* --- CLOUD TOP BAR --- */
+        .header-container {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--navbar-height);
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 1000;
+        }
+        .brand-section { display: flex; align-items: center; gap: 12px; min-width: 300px; }
+        .logo-icon { background: var(--primary-blue); color: white; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; max-width: 450px; }
+        .search-box-global {
+            width: 100%; background: #f1f5f9; border-radius: 10px; padding: 10px 16px;
+            display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .search-box-global input { background: transparent; border: none; outline: none; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        .meta-section { display: flex; align-items: center; gap: 24px; min-width: 320px; justify-content: flex-end; }
+        .system-clock { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary-blue); background: #eff6ff; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--border-color); padding-left: 20px; }
+        .avatar { width: 36px; height: 36px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+
+        /* --- NAVIGATION --- */
+        .nav-bar {
+            position: fixed; top: var(--navbar-height); left: 0; right: 0;
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; padding: 0 24px; gap: 8px; z-index: 999; overflow-x: auto;
+        }
+        .nav-link { padding: 16px 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .nav-link.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+
+        /* --- REPORT CONTENT AREA --- */
+        .main-wrapper { margin-top: 150px; padding: 20px; }
+        .report-container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        
+        .report-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 25px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
+        .report-header h2 { color: var(--primary-blue); font-size: 24px; }
+
+        /* Summary Bar */
+        .summary-bar { display: flex; gap: 30px; margin-bottom: 25px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid #f1f5f9; }
+        .summary-item span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+        .summary-item strong { font-size: 18px; color: var(--text-main); }
+
+        /* Action Bar */
+        .action-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center; }
+        .table-search { flex-grow: 1; }
+        .table-search input { width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; }
+        
+        .btn-group { display: flex; gap: 8px; }
+        button { cursor: pointer; padding: 10px 16px; border: none; border-radius: 6px; color: white; font-weight: 600; font-size: 13px; transition: 0.2s; }
+        .btn-import { background: #8e44ad; }
+        .btn-export { background: var(--brand-green); }
+        .btn-print { background: var(--text-main); }
+        .btn-print-sel { background: var(--primary-blue); }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Table Design */
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background-color: #f8fafc; color: var(--text-muted); text-align: left; padding: 14px; font-size: 12px; text-transform: uppercase; font-weight: 700; border-bottom: 2px solid var(--border-color); }
+        td { padding: 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: var(--text-main); }
+        tr:hover { background-color: #f1f5f9; }
+        
+        .status-overdue { color: var(--brand-red); font-weight: 700; background: #fef2f2; padding: 4px 8px; border-radius: 4px; }
+        .status-ontime { color: var(--brand-green); font-weight: 700; background: #ecfdf5; padding: 4px 8px; border-radius: 4px; }
+
+        @media print {
+            .header-container, .nav-bar, .action-bar, .no-print, th:first-child, td:first-child { display: none !important; }
+            .main-wrapper { margin-top: 0; padding: 0; }
+            .report-container { border: none; box-shadow: none; }
+            tr.not-selected-for-print { display: none !important; }
+        }
+    </style>
+</head>
+<body onload="startTime()">
+
+    <header class="header-container">
+        <div class="brand-section">
+            <div class="logo-icon">PE</div>
+            <h1 class="brand-title">Patidar Enterprises</h1>
+        </div>
+        <div class="search-wrapper">
+            <div class="search-box-global">
+                <span>🔍</span>
+                <input type="text" placeholder="Global search transactions or ledgers...">
+            </div>
+        </div>
+        <div class="meta-section">
+            <div id="clock" class="system-clock">00:00:00 AM</div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <span class="user-name" style="display: block; font-size: 14px; font-weight: 600;">Raj Patidar</span>
+                    <span style="font-size: 11px; color: var(--text-muted);"><h1>Welcome, {{ name }}!</h1></span>
+                </div>
+                <div class="avatar">RP</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+    <a href="{{ url_for('home') }}" class="nav-link">Dashboard</a>
+    <a href="{{ url_for('accounting') }}" class="nav-link">Accounting</a>
+    <a href="{{ url_for('gst_module') }}" class="nav-link">GST Management</a>
+   
+    <a href="{{ url_for('report_module') }}" class="nav-link">Financial Reports</a>
+   
+	
+	<a href="{{ url_for('client_module') }}" class="nav-link active">Client report</a>
+    <a href="{{ url_for('vendor_module') }}" class="nav-link">Vendor report</a>
+	</nav>
+
+    <div class="main-wrapper">
+        <div class="report-container">
+            <div class="report-header">
+                <div>
+                    <h2>Client Settlement Master</h2>
+                    <p style="color: var(--text-muted); font-size: 13px;">Accounts Receivable & Payment Tracking</p>
+                </div>
+                <p id="currentDate" style="color: var(--text-muted); font-size: 13px; font-weight: 600;"></p>
+            </div>
+
+
+            <div class="action-bar no-print">
+                <div class="table-search">
+                    <input type="text" id="clientSearch" placeholder="Filter table by client name, ID, or status..." onkeyup="filterTable()">
+                </div>
+                <div class="btn-group">
+                    <input type="file" id="importCsv" style="display:none" accept=".csv" onchange="importCSV(this)">
+                    <button class="btn-import" onclick="document.getElementById('importCsv').click()">Import CSV</button>
+                    <button class="btn-export" onclick="exportToCSV()">Export CSV</button>
+                    <button class="btn-print" onclick="window.print()">Print All</button>
+                    <button class="btn-print-sel" onclick="printSelected()">Print Selected</button>
+                </div>
+            </div>
+
+        <table id="clientTable">
+    <thead>
+        <tr>
+            <th class="no-print" style="width: 40px;">
+                <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+            </th>
+            <th>Inv ID</th>
+            <th>Client Name</th> <th>Item Details</th>
+            <th>Sell Date</th>
+            <th>Base Amount</th>
+            <th>Payment Mode</th>
+        </tr>
+    </thead>
+    <tbody id="clientBody">
+        {% for row in sales %}
+        <tr>
+            <td class="no-print">
+                <input type="checkbox" class="row-check">
+            </td>
+            <td>#{{ row.id }}</td>
+            <td><strong>{{ row.client_name }}</strong></td> <td>{{ row.item_name }}</td>
+            <td>{{ row.transaction_date }}</td>
+            <td class="amt-cell">₹{{ "{:,.2f}".format(row.total_amount|float) }}</td>
+            <td>
+                <span class="status-ontime">{{ row.payment_mode }}</span>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" style="text-align: center; padding: 15px;">
+                No client sales found in stock_sales.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+        </div>
+    </div>
+
+    <script>
+        // Real-time Clock logic from ERP Header
+        function startTime() {
+            const today = new Date();
+            let h = today.getHours(), m = today.getMinutes(), s = today.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            document.getElementById('clock').innerHTML = h + ":" + m + ":" + s + " " + ampm;
+            setTimeout(startTime, 1000);
+        }
+
+        // Current Date for Report
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-IN', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+
+        // Search Logic
+        function filterTable() {
+            const filter = document.getElementById('clientSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#clientBody tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+            });
+            updateSummary();
+        }
+
+        function toggleSelectAll(source) {
+            document.querySelectorAll('.row-check').forEach(cb => cb.checked = source.checked);
+        }
+
+        function printSelected() {
+            const rows = document.querySelectorAll('#clientBody tr');
+            let selected = false;
+            rows.forEach(row => {
+                const cb = row.querySelector('.row-check');
+                if (cb && !cb.checked) row.classList.add('not-selected-for-print');
+                else if (cb && cb.checked) { selected = true; row.classList.remove('not-selected-for-print'); }
+            });
+            if (!selected) return alert("Select at least one row.");
+            window.print();
+            rows.forEach(row => row.classList.remove('not-selected-for-print'));
+        }
+
+        function exportToCSV() {
+            let csv = ["Invoice ID,Client Name,Sell Date,Due Date,Base Amount,Total Payable,Status"];
+            document.querySelectorAll('#clientBody tr').forEach(row => {
+                if (row.style.display !== "none") {
+                    let cols = row.querySelectorAll('td:not(.no-print)');
+                    let data = Array.from(cols).map(c => '"' + c.innerText.replace(/[₹,]/g, '') + '"');
+                    csv.push(data.join(","));
+                }
+            });
+            const blob = new Blob([csv.join("\n")], {type: "text/csv"});
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Client_Settlement_Report.csv";
+            link.click();
+        }
+
+        function updateSummary() {
+            const rows = document.querySelectorAll('#clientBody tr:not([style*="display: none"])');
+            let total = 0;
+            rows.forEach(row => {
+                const amtCell = row.querySelector('.amt-cell');
+                if (amtCell) {
+                    let val = parseFloat(amtCell.innerText.replace(/[₹,]/g, ''));
+                    if (!isNaN(val)) total += val;
+                }
+            });
+            document.getElementById('totalRecords').innerText = rows.length;
+            document.getElementById('totalAmount').innerText = "₹" + total.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        }
+
+        function importCSV(input) {
+            if (input.files && input.files[0]) {
+                alert("File '" + input.files[0].name + "' selected. Backend integration required to persist data.");
+            }
+        }
+
+        window.onload = function() {
+            startTime();
+            updateSummary();
+        };
+    </script>
+</body>
+</html>

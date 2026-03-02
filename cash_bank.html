@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Cash to Bank Transfer</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>💸 ➔ 💰 Cash to Bank</h3>
+            <a href="/home" class="btn btn-outline-secondary btn-sm">Back to Home</a>
+        </div>
+
+        <div class="card shadow-sm mb-5">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Amount (₹)</label>
+                            <input type="number" step="0.01" name="amount" class="form-control" placeholder="0.00" required>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Source of Cash</label>
+                            <select name="source_from" class="form-select" required>
+                                <option value="Cash in Hand">Cash</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Date of Deposit</label>
+                            <input type="date" name="transaction_date" class="form-control" value="{{ now }}" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Confirm Bank Deposit</button>
+                        <button type="reset" class="btn btn-outline-danger">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA Settings | Patidar Enterprises</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navbar-height: 70px;
+            --primary-blue: #2563eb;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); margin: 0; }
+
+        /* --- UNIFIED HEADER STYLES --- */
+        .header-container {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--navbar-height);
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 1000;
+        }
+        .logo-icon { background: var(--primary-blue); color: white; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; margin-left: 12px; }
+        
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; max-width: 450px; }
+        .search-box-custom {
+            width: 100%; background: #f1f5f9; border-radius: 10px; padding: 8px 16px;
+            display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .search-box-custom input { background: transparent; border: none; outline: none; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        .system-clock { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary-blue); background: #eff6ff; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+
+        /* --- NAVIGATION --- */
+        .nav-bar {
+            position: fixed; top: var(--navbar-height); left: 0; right: 0;
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; padding: 0 24px; gap: 8px; z-index: 999; overflow-x: auto;
+        }
+        .nav-link-top { padding: 16px 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .nav-link-top.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); font-weight: 700; }
+
+        /* --- ADJUST CONTENT SPACING --- */
+        .main-wrapper { margin-top: 140px; padding-bottom: 40px; }
+
+        /* --- EXISTING PAGE UI STYLES --- */
+        .side-nav-link.active { background-color: #eff6ff; color: #1d4ed8; font-weight: 700; }
+        #toast { transition: all 0.4s ease; transform: translateY(100px); }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        .modal-overlay { background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); }
+    </style>
+</head>
+<body onload="startTime()">
+
+    <header class="header-container">
+        <div class="flex items-center">
+            <div class="logo-icon">PE</div>
+            <h1 class="brand-title">Patidar Enterprises</h1>
+        </div>
+        <div class="search-wrapper">
+            <div class="search-box-custom">
+                <i class="fas fa-search text-gray-400"></i>
+                <input type="text" placeholder="Search accounts, GST, assets...">
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <div id="clock" class="system-clock">00:00:00 AM</div>
+            <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
+                <div class="text-right">
+                    <span class="block text-sm font-bold text-gray-800">Darshan Patidar</span>
+                    <span class="text-[10px] text-gray-500 uppercase font-bold">Master Admin</span>
+                </div>
+                <div class="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">DP</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <a href="{{ url_for('home') }}" class="nav-link-top">Dashboard</a>
+        <a href="{{ url_for('accounting') }}" class="nav-link-top">Accounting</a>
+        <a href="{{ url_for('gst_module') }}" class="nav-link-top">GST Management</a>
+        <a href="{{ url_for('bank_module') }}" class="nav-link-top">Banking & Cash</a>
+        <a href="{{ url_for('report_module') }}" class="nav-link-top">Financial Reports</a>
+        <a href="{{ url_for('asset_module') }}" class="nav-link-top">Asset Management</a>
+        <a href="{{ url_for('setting_module') }}" class="nav-link-top active">Settings</a>
+        <a href="{{ url_for('client_module') }}" class="nav-link-top">Client report</a>
+        <a href="{{ url_for('vendor_module') }}" class="nav-link-top">Vendor report</a>
+    </nav>
+
+    <div class="main-wrapper px-4 md:px-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="mb-8 border-b border-gray-200 pb-6 flex justify-between items-end">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">CA Configuration</h1>
+                    <p class="text-gray-500 mt-1">Financial compliance & tax block management.</p>
+                </div>
+                <div class="text-right hidden md:block">
+                    <span class="text-xs font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full border border-green-100 uppercase">Compliance: Active</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="space-y-4">
+                    <nav class="flex flex-col space-y-1" id="settings-nav">
+                        <a href="javascript:void(0)" onclick="switchTab('dep')" id="nav-dep" class="side-nav-link active px-4 py-3 rounded-lg flex items-center transition">
+                            <i class="fas fa-percent mr-3 w-5"></i> Depreciation Blocks
+                        </a>
+                        <a href="javascript:void(0)" onclick="switchTab('audit')" id="nav-audit" class="side-nav-link text-gray-600 hover:bg-gray-100 px-4 py-3 rounded-lg flex items-center transition">
+                            <i class="fas fa-history mr-3 w-5"></i> Audit Logs
+                        </a>
+                        <a href="javascript:void(0)" onclick="switchTab('users')" id="nav-users" class="side-nav-link text-gray-600 hover:bg-gray-100 px-4 py-3 rounded-lg flex items-center transition">
+                            <i class="fas fa-users-cog mr-3 w-5"></i> User Permissions
+                        </a>
+                    </nav>
+
+                    <div class="p-4 bg-blue-50 rounded-xl border border-blue-100 mt-6">
+                        <h4 class="text-xs font-bold text-blue-700 uppercase mb-2">Pro Tip</h4>
+                        <p class="text-xs text-blue-600 leading-relaxed">Rates configured here automatically update the **Net Book Value** in the Digital Asset Register.</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <div id="tab-dep" class="tab-content space-y-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                                <h2 class="font-bold text-lg text-gray-800">Depreciation Rates (IT Act)</h2>
+                                <button onclick="openModal()" class="text-blue-600 text-sm font-bold hover:underline">+ Add New Block</button>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-4" id="blocks-container">
+                                    </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <h2 class="font-bold text-lg text-gray-800 mb-4">Methodology</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Financial Year</label>
+                                    <select class="w-full p-2 border rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                                        <option>FY 2025-26</option>
+                                        <option>FY 2024-25</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Method</label>
+                                    <select class="w-full p-2 border rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                                        <option>Written Down Value (WDV)</option>
+                                        <option>Straight Line Method (SLM)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-audit" class="tab-content hidden space-y-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100">
+                                <h2 class="font-bold text-lg text-gray-800">Activity History</h2>
+                            </div>
+                            <div class="divide-y" id="audit-list">
+                                </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end space-x-4">
+                        <button class="px-6 py-2 text-sm font-bold text-gray-400 hover:text-gray-600 transition">Discard</button>
+                        <button onclick="handleSave()" class="px-8 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition transform active:scale-95">Save Configuration</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[2000] bg-gray-900 text-white px-8 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none flex items-center">
+        <i class="fas fa-check-circle text-green-400 mr-2"></i>
+        <span id="toast-msg">Settings Saved</span>
+    </div>
+
+    <div id="blockModal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center p-4 modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="p-6 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="font-bold text-lg">Add Tax Block</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Block Name</label>
+                    <input type="text" id="newBlockName" class="w-full p-2 border rounded-lg" placeholder="e.g. Electric Vehicles">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Rate (%)</label>
+                    <input type="number" id="newBlockRate" class="w-full p-2 border rounded-lg" placeholder="15">
+                </div>
+                <button onclick="saveNewBlock()" class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200">Add to Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Existing logic for Tabs, Blocks, and Logs
+        let blocks = [
+            { id: 1, name: 'Plant & Machinery (General)', desc: 'Includes Seed Drills & tools', rate: 15 },
+            { id: 2, name: 'Computers & Software', desc: 'Servers, ERP, Laptops', rate: 40 },
+            { id: 3, name: 'Furniture & Fixtures', desc: 'Office interiors', rate: 10 }
+        ];
+        let logs = [];
+
+        function renderBlocks() {
+            const container = document.getElementById('blocks-container');
+            container.innerHTML = blocks.map(b => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition border border-transparent hover:border-gray-200">
+                    <div>
+                        <span class="text-sm font-bold text-gray-700">${b.name}</span>
+                        <p class="text-[11px] text-gray-500">${b.desc}</p>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="number" onchange="updateRate(${b.id}, this.value)" value="${b.rate}" class="w-16 p-2 border rounded-lg text-center font-black text-blue-600 bg-white">
+                        <span class="ml-2 text-gray-400 font-bold">%</span>
+                        <button onclick="deleteBlock(${b.id})" class="ml-4 text-gray-300 hover:text-red-500 transition"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startTime() {
+            const today = new Date();
+            let h = today.getHours(), m = today.getMinutes(), s = today.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            document.getElementById('clock').innerHTML = h + ":" + m + ":" + s + " " + ampm;
+            setTimeout(startTime, 1000);
+        }
+
+        // Keep all other functions (switchTab, deleteBlock, etc.) from your original script
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.side-nav-link').forEach(n => n.classList.remove('active', 'text-gray-600'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`nav-${tab}`).classList.add('active');
+            if(tab === 'audit') renderLogs();
+        }
+
+        function updateRate(id, newRate) {
+            const block = blocks.find(b => b.id === id);
+            block.rate = newRate;
+            addLog(`Updated ${block.name} rate to ${newRate}%`);
+        }
+
+        function deleteBlock(id) {
+            blocks = blocks.filter(b => b.id !== id);
+            renderBlocks();
+            showToast("Block removed successfully");
+        }
+
+        function saveNewBlock() {
+            const name = document.getElementById('newBlockName').value;
+            const rate = document.getElementById('newBlockRate').value;
+            if(!name || !rate) return alert("Please fill all fields");
+            blocks.push({ id: Date.now(), name, desc: 'Custom asset block', rate });
+            renderBlocks();
+            closeModal();
+            showToast("New Tax Block Added");
+        }
+
+        function addLog(action) {
+            logs.unshift({ action, time: new Date().toLocaleTimeString(), date: new Date().toLocaleDateString() });
+        }
+
+        function renderLogs() {
+            const list = document.getElementById('audit-list');
+            list.innerHTML = logs.length ? logs.map(l => `
+                <div class="p-4 flex items-start">
+                    <div class="bg-blue-100 p-2 rounded-full text-blue-600 mr-4"><i class="fas fa-pen"></i></div>
+                    <div><p class="text-sm font-bold">${l.action}</p><p class="text-xs text-gray-500">${l.date} • ${l.time}</p></div>
+                </div>`).join('') : '<p class="p-10 text-center text-gray-400">No recent changes.</p>';
+        }
+
+        function handleSave() { showToast("Configuration Saved"); }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+        function openModal() { document.getElementById('blockModal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('blockModal').classList.add('hidden'); }
+
+        renderBlocks();
+    </script>
+</body>
+</html>

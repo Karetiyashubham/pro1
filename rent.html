@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rent Entry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6 flex justify-center">
+
+    <div class="bg-white p-8 rounded shadow-md w-full max-w-md">
+        <div class="flex justify-between items-center mb-6 border-b pb-2">
+            <h1 class="text-xl font-bold text-gray-800">🏠 Rent Expense</h1>
+            <a href="/home" class="text-blue-600 text-sm">Back to Home</a>
+        </div>
+        
+        <form action="/rent" method="POST" class="space-y-4">
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Total Amount</label>
+                <input type="number" name="amount" step="0.01" placeholder="0.00" required
+                    class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 focus:outline-blue-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Payment Date</label>
+                <input type="date" name="payment_date" required
+                    class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 focus:outline-blue-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2 text-sm cursor-pointer">
+                        <input type="radio" name="method" value="Cash / Check" required class="w-4 h-4 text-blue-600"> Cash
+                    </label>
+                    <label class="flex items-center gap-2 text-sm cursor-pointer">
+                        <input type="radio" name="method" value="Bank Transfer" class="w-4 h-4 text-blue-600"> Bank
+                    </label>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-blue-600 text-white font-semibold py-2 rounded hover:bg-blue-700 transition">Save Record</button>
+                <button type="reset" class="px-4 py-2 border border-gray-300 text-gray-600 rounded hover:bg-gray-50">Clear</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

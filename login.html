@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Google Style Login</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f8f9fa; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 8px; border: 1px solid #dadce0; width: 350px; text-align: center; }
+        h2 { color: #202124; margin-bottom: 5px; }
+        .logo-text { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        .g-blue { color: #4285F4; } .g-red { color: #EA4335; } .g-yellow { color: #FBBC05; } .g-green { color: #34A853; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; }
+        input:focus { border: 2px solid #4285F4; outline: none; }
+        button { background-color: #4285F4; color: white; border: none; padding: 10px 24px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 20px; width: 100%; }
+        button:hover { background-color: #357abd; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo-text">
+            <span class="g-blue">L</span><span class="g-red">o</span><span class="g-yellow">g</span><span class="g-blue">i</span><span class="g-green">n</span>
+        </div>
+        <h2>Sign in</h2>
+        <p>Use your Person Account</p>
+        <form action="/login" method="post">
+            <input type="text" name="username" placeholder="Name" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Next</button>
+        </form>
+    </div>
+</body>
+</html>

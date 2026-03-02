@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Console | Patidar Enterprises</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navbar-height: 70px;
+            --primary-blue: #2563eb;
+            --primary-light: #eff6ff;
+            --brand-green: #10b981;
+            --brand-red: #ef4444;
+            --brand-orange: #f59e0b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); line-height: 1.5; }
+
+        /* --- HEADER & TOP BAR --- */
+        .header-container {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--navbar-height);
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 1000;
+        }
+        .brand-section { display: flex; align-items: center; gap: 12px; min-width: 300px; }
+        .logo-icon { background: var(--primary-blue); color: white; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; max-width: 450px; }
+        .search-box {
+            width: 100%; background: #f1f5f9; border-radius: 10px; padding: 10px 16px;
+            display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .search-box input { background: transparent; border: none; outline: none; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        .meta-section { display: flex; align-items: center; gap: 24px; min-width: 320px; justify-content: flex-end; }
+        .system-clock { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary-blue); background: #eff6ff; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--border-color); padding-left: 20px; }
+        .avatar { width: 36px; height: 36px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+
+        /* --- NAVIGATION --- */
+        .nav-bar {
+            position: fixed; top: var(--navbar-height); left: 0; right: 0;
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; padding: 0 24px; gap: 8px; z-index: 999; overflow-x: auto;
+        }
+        .nav-link { padding: 16px 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .nav-link.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content { margin-top: 140px; padding: 32px; max-width: 1200px; margin-left: auto; margin-right: auto; }
+        
+        .page-intro { text-align: center; margin-bottom: 40px; }
+        .page-intro h1 { font-size: 28px; font-weight: 800; color: var(--text-main); }
+        .page-intro p { color: var(--text-muted); font-size: 14px; }
+
+        /* Ledger Navigation Cards */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .nav-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .nav-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .nav-card.active { border-color: var(--primary-blue); background: var(--primary-light); }
+        .nav-card .icon { font-size: 24px; margin-bottom: 8px; display: block; }
+        .nav-card h3 { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .nav-card.active h3 { color: var(--primary-blue); }
+
+        /* Report Window */
+        .report-window {
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            min-height: 400px;
+        }
+
+        .view-pane { display: none; animation: fadeIn 0.4s ease; }
+        .view-pane.active { display: block; }
+
+        .pane-header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            border-bottom: 1px solid var(--bg-light); 
+            padding-bottom: 20px;
+            position: relative;
+        }
+        .pane-header h2 { font-size: 22px; font-weight: 700; }
+
+        .btn-print {
+            position: absolute; right: 0; top: 0;
+            background: var(--primary-light); color: var(--primary-blue);
+            border: 1px solid var(--primary-blue); padding: 8px 16px;
+            border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .btn-print:hover { background: var(--primary-blue); color: white; }
+
+        /* T-Account Structure */
+        .t-account-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 3px solid var(--text-main); }
+        .side-col { padding: 0 20px; }
+        .side-col:first-child { border-right: 2px solid var(--text-main); }
+        .dr-cr-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; padding: 10px 0; color: var(--text-muted); }
+
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 10px 0; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+        .val { text-align: right; font-weight: 600; font-family: 'Courier New', monospace; }
+
+        .total-row td {
+            border-top: 1.5px solid var(--text-main);
+            border-bottom: 4px double var(--text-main);
+            padding: 12px 0; font-weight: 800;
+        }
+        .total-flex { display: flex; justify-content: space-between; width: 100%; }
+        .spacer-row { color: transparent; user-select: none; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* PRINT STYLES */
+        @media print {
+            body { background: white; }
+            .header-container, .nav-bar, .nav-grid, .btn-print, .page-intro { display: none !important; }
+            .main-content { margin-top: 0; padding: 0; }
+            .report-window { border: none; box-shadow: none; }
+            .t-account-grid { grid-template-columns: 1fr 1fr !important; }
+        }
+    </style>
+</head>
+<body onload="startTime()">
+
+    <header class="header-container">
+        <div class="brand-section">
+            <div class="logo-icon">PE</div>
+            <h1 class="brand-title">Patidar Enterprises</h1>
+        </div>
+        <div class="search-wrapper">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" placeholder="Search accounts, transactions, GST ledger...">
+            </div>
+        </div>
+        <div class="meta-section">
+            <div id="clock" class="system-clock">00:00:00 AM</div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <span class="user-name" style="display: block; font-size: 14px; font-weight: 600;">Raj Patidar</span>
+                    <span style="font-size: 11px; color: var(--text-muted);"><h1>Welcome, {{ name }}!</h1></span>
+                </div>
+                <div class="avatar">RP</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <a href="{{ url_for('home') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('accounting') }}" class="nav-link active">Accounting</a>
+        <a href="{{ url_for('gst_module') }}" class="nav-link">GST Management</a>
+        
+        <a href="{{ url_for('report_module') }}" class="nav-link">Financial Reports</a>
+       
+        <a href="{{ url_for('client_module') }}" class="nav-link">Client report</a>
+        <a href="{{ url_for('vendor_module') }}" class="nav-link">Vendor report</a>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-intro">
+            <h1>Financial Console</h1>
+            <p>Final Accounts & Statement Management</p>
+        </div>
+
+        <nav class="nav-grid">
+            <div class="nav-card active" onclick="showTab('trading', this)">
+                <span class="icon">⚖️</span>
+                <h3>Trading Account</h3>
+            </div>
+            <div class="nav-card" onclick="showTab('pl', this)">
+                <span class="icon">📊</span>
+                <h3>Profit & Loss</h3>
+            </div>
+            <div class="nav-card" onclick="showTab('dist', this)">
+                <span class="icon">🥧</span>
+                <h3>Appropriation</h3>
+            </div>
+            <div class="nav-card" onclick="showTab('bs', this)">
+                <span class="icon">🏛️</span>
+                <h3>Balance Sheet</h3>
+            </div>
+        </nav>
+
+        <div class="report-window">
+            <div id="trading" class="view-pane active">
+                <div class="pane-header">
+                    <h2>Trading Account</h2>
+                    <p>For the year ended 31st March</p>
+                    <button class="btn-print" onclick="window.print()"><span>🖨️</span> Print Report</button>
+                </div>
+                <div class="t-account-grid">
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Dr.</span><span>Particulars</span></div>
+                        <table>
+						
+						
+                            <tr><td>To Opening Stock</td><td class="val">₹{{ "{:,.2f}".format(total_opening_value | default(0) | float) }}</td></tr>
+                            <tr><td>To Purchases</td><td class="val">₹{{ "{:,.2f}".format(total_purchase_value | default(0) | float) }}</td></tr>
+							
+							<tr><td>Payroll/Wages Expense</td><td class="val">₹{{ "{:,.2f}".format(wages | default(0) | float) }}</td></tr>
+                            <tr><td>Insurance Expense</td><td class="val">₹{{ "{:,.2f}".format(ins | default(0) | float) }}</td></tr>
+							<tr><td>Advertising Expense</td><td class="val">₹{{ "{:,.2f}".format(ads | default(0) | float) }}</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr><td>To Gross Profit c/d</td><td class="val">₹{{ "{:,.2f}".format(
+    (total_purchase_value | float) + 
+    (total_opening_value | float) - 
+    (total_sales_value | float) + 
+    ((total_sales_value | float) * 1.25) - 
+    (total_opening_value | float) - 
+    (total_purchase_value | float) - 
+    (wages | default(0) | float) - 
+    (ins | default(0) | float) - 
+    (ads | default(0) | float)
+) }}</td></tr>
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>₹{{ "{:,.2f}".format((total_purchase_value | default(0) | float)+(total_opening_value | default(0) | float) - (total_sales_value | default(0) | float)+((total_sales_value | default(0) | float) * 1.25) ) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Particulars</span><span>Cr.</span></div>
+                        <table>
+                            <tr><td>By Sales</td><td class="val">₹{{ "{:,.2f}".format((total_sales_value | default(0) | float) * 1.25) }}</td></tr>
+                            <tr><td>By Closing Stock</td><td class="val">₹{{ "{:,.2f}".format((total_purchase_value | default(0) | float)+(total_opening_value | default(0) | float) - (total_sales_value | default(0) | float)) }}</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                          
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>₹{{ "{:,.2f}".format((total_purchase_value | default(0) | float)+(total_opening_value | default(0) | float) - (total_sales_value | default(0) | float)+((total_sales_value | default(0) | float) * 1.25) ) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pl" class="view-pane">
+                <div class="pane-header">
+                    <h2>Profit & Loss Account</h2>
+                    <p>Statement of Operations</p>
+                    <button class="btn-print" onclick="window.print()"><span>🖨️</span> Print Report</button>
+                </div>
+                <div class="t-account-grid">
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Dr.</span><span>Expenses</span></div>
+                        <table>
+                            <tr><td>To rent</td><td class="val">  {{ "{:,.2f}".format((rent | float))}}</td></tr>
+                            <tr><td>To utility</td><td class="val">  {{ "{:,.2f}".format((utility | float))}}</td></tr>
+							<tr class="spacer-row"><td>filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr><td>To Net Profit c/d</td><td class="val">{{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)+(installation_revenue | float)-(rent | float)-(utility | float)) }}</td></tr>
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>{{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)+(installation_revenue | float)) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Income</span><span>Cr.</span></div>
+                        <table>
+                            <tr><td>By Gross Profit b/d</td><td class="val">
+    {{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)) }}
+</td></tr>
+							<tr><td>installation_revenue</td><td class="val">
+    {{ "{:,.2f}".format((installation_revenue | float))}}
+</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>{{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)+(installation_revenue | float)) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>				
+
+            <div id="dist" class="view-pane">
+                <div class="pane-header">
+                    <h2>P&L Appropriation Account</h2>
+                    <p>Distribution of Profits</p>
+                    <button class="btn-print" onclick="window.print()"><span>🖨️</span> Print Report</button>
+                </div>
+                <div class="t-account-grid">
+				
+				{% set net_operating = ((total_sales_value | default(0) | float) * 0.25) - 
+                       (wages | default(0) | float) - 
+                       (ins | default(0) | float) - 
+                       (ads | default(0) | float) + 
+                       (installation_revenue | default(0) | float) - 
+                       (rent | default(0) | float) - 
+                       (utility | default(0) | float) %}
+
+						{% set total_final = net_operating + (interest | default(0) | float) %}
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Dr.</span><span>Allocations</span></div>
+                        <table>
+                            <tr><td>To capital interest</td><td class="val">{{ "{:,.2f}".format(interests | float) }}</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                          
+							{% set final_net_profit = (total_final | float) - (interests | float) %}
+
+							
+							
+							
+                            <tr><td>To Profit Trf to Capital</td><td class="val">{{ "{:,.2f}".format(final_net_profit) }}</td></tr>
+							{% set net_operating = ((total_sales_value | default(0) | float) * 0.25) - 
+                       (wages | default(0) | float) - 
+                       (ins | default(0) | float) - 
+                       (ads | default(0) | float) + 
+                       (installation_revenue | default(0) | float) - 
+                       (rent | default(0) | float) - 
+                       (utility | default(0) | float) %}
+
+						{% set total_final = net_operating + (interest | default(0) | float) %}
+							
+							
+							
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>{{ "{:,.2f}".format(total_final) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Particulars</span><span>Cr.</span></div>
+                        <table>
+                            <tr><td>By Net Profit b/d</td><td class="val">{{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)+(installation_revenue | float)-(rent | float)-(utility | float)) }}</td></tr>
+							<tr><td>To interest</td><td class="val">{{ "{:,.2f}".format(interest | float) }}</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                         
+							
+							{% set net_operating = ((total_sales_value | default(0) | float) * 0.25) - 
+                       (wages | default(0) | float) - 
+                       (ins | default(0) | float) - 
+                       (ads | default(0) | float) + 
+                       (installation_revenue | default(0) | float) - 
+                       (rent | default(0) | float) - 
+                       (utility | default(0) | float) %}
+
+						{% set total_final = net_operating + (interest | default(0) | float) %}
+							
+							
+							
+							
+							
+							
+							
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>{{ "{:,.2f}".format(total_final) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bs" class="view-pane">
+                <div class="pane-header">
+                    <h2>Balance Sheet</h2>
+                    <p>Financial Position Statement</p>
+                    <button class="btn-print" onclick="window.print()"><span>🖨️</span> Print Report</button>
+                </div>
+                <div class="t-account-grid">
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Liabilities</span><span>Amount</span></div>
+                        <table>
+						
+                            <tr><td>Capital Account</td><td class="val">{{ "{:,.2f}".format((capital_val|float(0) - draw_val|float(0)) + final_net_profit|float(0)) }}</td></tr>
+                           <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr><td>Loans (Bank)</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+                           
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>{{ "{:,.2f}".format((capital_val|float(0) - draw_val|float(0)) + final_net_profit|float(0)) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                    <div class="side-col">
+                        <div class="dr-cr-label"><span>Assets</span><span>Amount</span></div>
+                        <table>
+                            <tr><td>Fixed Assets</td><td class="val">{{ "{:,.2f}".format(total_val | float) }}</td></tr>
+                            <tr><td>Closing Stock</td><td class="val">₹{{ "{:,.2f}".format((total_purchase_value | default(0) | float)+(total_opening_value | default(0) | float) - (total_sales_value | default(0) | float)) }}</td></tr>
+                            <tr><td>Cash + bank Balances</td><td class="val">
+					{{ "{:,.2f}".format(
+    (cash_val | float) + 
+    (bank_val | float) + 
+    ((total_sales_value | default(0) | float)* 1.25) + 
+    (installation_revenue | default(0) | float)-
+	(interests | float)+
+	(interest | float) -
+    (draw_val | default(0) | float) - 
+    (ads | default(0) | float) - 
+    (total_val | default(0) | float) - 
+    (ins | default(0) | float) - 
+    (wages | default(0) | float) - 
+    (rent | default(0) | float) - 
+    (utility | default(0) | float) - 
+    (total_purchase_value | default(0) | float)
+) }}
+        
+							</td></tr>
+						
+						
+							
+                            <tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							<tr class="spacer-row"><td>Filler</td><td class="val">0</td></tr>
+							
+							
+							
+							{% set final_output = 
+    (cash_val | float) + 
+    (bank_val | float) + 
+    ((total_sales_value | default(0) | float) * 1.25) + 
+    (installation_revenue | default(0) | float) - 
+    (interests | float) + 
+    (interest | float) - 
+    (draw_val | default(0) | float) - 
+    (ads | default(0) | float) - 
+    (total_val | default(0) | float) - 
+    (ins | default(0) | float) - 
+    (wages | default(0) | float) - 
+    (rent | default(0) | float) - 
+    (utility | default(0) | float) - 
+    (total_purchase_value | default(0) | float) +
+    ((total_purchase_value | default(0) | float) + (total_opening_value | default(0) | float) - (total_sales_value | default(0) | float)) +
+    (total_val | float)
+%}
+
+
+          
+                            <tr class="total-row"><td colspan="2"><div class="total-flex"><span>TOTAL</span><span>{{ "₹{:,.2f}".format(final_output) }}</span></div></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Tab Switcher Logic
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-card').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Real-time Clock Logic
+        function startTime() {
+            const today = new Date();
+            let h = today.getHours(), m = today.getMinutes(), s = today.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            document.getElementById('clock').innerHTML = h + ":" + m + ":" + s + " " + ampm;
+            setTimeout(startTime, 1000);
+        }
+    </script>
+</body>
+</html>

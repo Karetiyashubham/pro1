@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annual Financial Report | Patidar Enterprises</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navbar-height: 70px;
+            --primary-blue: #2563eb;
+            --brand-green: #10b981;
+            --brand-red: #ef4444;
+            --brand-orange: #f59e0b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            /* Report Specific */
+            --primary: #1e293b;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
+
+        /* --- ERP SHARED HEADER --- */
+        .header-container {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--navbar-height);
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; z-index: 1000;
+        }
+        .brand-section { display: flex; align-items: center; gap: 12px; min-width: 300px; }
+        .logo-icon { background: var(--primary-blue); color: white; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; }
+        .brand-title { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+
+        .search-wrapper { flex-grow: 1; display: flex; justify-content: center; max-width: 450px; }
+        .search-box {
+            width: 100%; background: #f1f5f9; border-radius: 10px; padding: 10px 16px;
+            display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .search-box input { background: transparent; border: none; outline: none; width: 100%; margin-left: 10px; font-size: 14px; }
+
+        .meta-section { display: flex; align-items: center; gap: 24px; min-width: 320px; justify-content: flex-end; }
+        .system-clock { font-family: 'Courier New', monospace; font-weight: 600; color: var(--primary-blue); background: #eff6ff; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--border-color); padding-left: 20px; }
+        .avatar { width: 36px; height: 36px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+
+        /* --- ERP SHARED NAVIGATION --- */
+        .nav-bar {
+            position: fixed; top: var(--navbar-height); left: 0; right: 0;
+            background: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; padding: 0 24px; gap: 8px; z-index: 999; overflow-x: auto;
+        }
+        .nav-link { padding: 16px 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .nav-link.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+
+        /* --- REPORT CONTAINER --- */
+        .container { 
+            max-width: 1100px; 
+            margin: 150px auto 50px auto; /* Margin to clear the fixed headers */
+            padding: 0 20px; 
+        }
+
+        .report-header { 
+            display: flex; justify-content: space-between; align-items: flex-end;
+            border-bottom: 4px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px;
+        }
+        .report-header h1 { font-size: 28px; font-weight: 800; text-transform: uppercase; }
+        .company-info { text-align: right; font-size: 14px; line-height: 1.6; }
+
+        .metrics-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px;
+        }
+        .metric-card {
+            background: var(--white); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;
+        }
+        .metric-card span { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .metric-card h3 { font-size: 20px; margin-top: 5px; }
+        .text-up { color: var(--brand-green); }
+
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .section-box {
+            background: var(--white); padding: 25px; border-radius: 16px; border: 1px solid var(--border-color);
+        }
+        .section-box h2 { 
+            font-size: 16px; border-bottom: 2px solid var(--primary); 
+            padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        td { padding: 12px 0; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+        .amt { text-align: right; font-weight: 600; font-family: 'Courier New', monospace; }
+        
+        .final-total { 
+            background: #f8fafc; font-weight: 800; padding: 12px 10px; 
+            border-top: 2px solid var(--primary); display: flex; justify-content: space-between;
+        }
+
+        .action-bar { margin-top: 30px; display: flex; justify-content: center; gap: 15px; }
+        .btn-print {
+            background: var(--primary-blue); color: white; padding: 12px 25px;
+            border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn-print:hover { opacity: 0.9; }
+
+        @media print {
+            .header-container, .nav-bar, .action-bar, .search-wrapper { display: none !important; }
+            .container { margin-top: 0; padding: 0; }
+            body { background: white; }
+            .section-box { border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body onload="startTime()">
+
+    <header class="header-container">
+        <div class="brand-section">
+            <div class="logo-icon">PE</div>
+            <h1 class="brand-title">Patidar Enterprises</h1>
+        </div>
+        <div class="search-wrapper">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" placeholder="Search accounts, transactions, GST ledger...">
+            </div>
+        </div>
+        <div class="meta-section">
+            <div id="clock" class="system-clock">00:00:00 AM</div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <span class="user-name" style="display: block; font-size: 14px; font-weight: 600;">Raj Patidar</span>
+                    <span style="font-size: 11px; color: var(--text-muted);"><h1>Welcome, {{ name }}!</h1></span>
+                </div>
+                <div class="avatar">RP</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <a href="{{ url_for('home') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('accounting') }}" class="nav-link">Accounting</a>
+        <a href="{{ url_for('gst_module') }}" class="nav-link">GST Management</a>
+        
+        <a href="{{ url_for('report_module') }}" class="nav-link active">Financial Reports</a>
+      
+        <a href="{{ url_for('client_module') }}" class="nav-link">Client report</a>
+        <a href="{{ url_for('vendor_module') }}" class="nav-link">Vendor report</a>
+    </nav>
+
+    <div class="container">
+        <div class="report-header">
+            <div>
+                <h1>Financial Report</h1>
+                <p>Financial Year: 2025 - 2026</p>
+            </div>
+            <div class="company-info">
+                <strong>Patidar Enterprises</strong><br>
+                GSTIN: 24AAAAA0000A1Z5<br>
+                Generated on: 01-Jan-2026
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <span>Total Revenue</span>
+                <h3 class="text-up">₹ {{ "{:,.2f}".format((installation_revenue | float))}}</h3>
+            </div>
+            <div class="metric-card">
+                <span>Net Profit</span>
+                <h3 class="text-up">₹ {{ "{:,.2f}".format(((total_sales_value | float) * 0.25) - (wages | default(0) | float) - (ins | default(0) | float) - (ads | default(0) | float)+(installation_revenue | float)-(rent | float)-(utility | float)) }}</h3>
+            </div>
+            <div class="metric-card">
+                <span>GST Payable</span>
+                <h3 style="color: var(--brand-red);">₹ {{ "{:,.2f}".format(((total_sales_value | float | default(0)) * 1.25 * 0.18) - ((total_purchase_value | default(0) | float) * 0.18)) }}</h3>
+            </div>
+            <div class="metric-card">
+                <span>Current Assets</span>
+                <h3>₹ {{ "{:,.2f}".format(total_val | float) }}</h3>
+            </div>
+        </div>
+
+        <div class="report-grid">
+            <div class="section-box">
+                <h2>Profit & Loss <span>(Annual)</span></h2>
+                <table>
+				{# --- 1. P&L Variables --- #}
+{% set gross_sales = (total_sales_value | float(0)) * 1.25 %}
+{% set cogs = (total_sales_value | float(0)) %}
+{% set gross_profit = gross_sales - cogs %}
+
+{% set total_operating_expenses = 
+    (wages|float(0)) + (ins|float(0)) + (ads|float(0)) + 
+    (rent|float(0)) + (utility|float(0)) 
+%}
+
+{# Revenue from services like installation #}
+{% set total_revenue_extra = (installation_revenue | float(0)) %}
+
+{# Tax Provision: Output GST - Input GST #}
+{% set tax_provision = (gross_sales * 0.18) - ((total_purchase_value | float(0)) * 0.18) %}
+
+{# Final Net Profit #}
+{% set net_profit_after_tax = (gross_profit + total_revenue_extra + (interest|float(0))) - total_operating_expenses - tax_provision %}
+
+{# --- 2. Balance Sheet Variables --- #}
+{% set final_capital = (capital_val|float(0) - draw_val|float(0)) + net_profit_after_tax %}
+
+{# Cash + Bank calculation (Inflow vs Outflow) #}
+{% set total_inflow = (cash_val|float(0)) + (bank_val|float(0)) + gross_sales + total_revenue_extra + (interest|float(0)) %}
+{% set total_outflow = (interests|float(0)) + (draw_val|float(0)) + total_operating_expenses + (total_purchase_value|float(0)) + (total_val|float(0)) %}
+{% set current_cash_bank = total_inflow - total_outflow %}
+				
+				
+				
+				
+				
+				
+				
+                    <tr><td>Gross Sales</td><td class="amt">₹ {{ "{:,.2f}".format((total_sales_value | float | default(0)) * 1.25) }}</td></tr>
+                    <tr><td>Sales Returns</td><td class="amt">0</td></tr>
+                    <tr><td>Cost of Goods Sold</td><td class="amt"><p>
+    
+    ₹ {{ "{:,.2f}".format((total_sales_value | float | default(0)) ) }}
+</p></td></tr>
+
+
+
+
+
+
+{% set total_operating_expenses = 
+    (wages | default(0) | float) + 
+    (ins | default(0) | float) + 
+    (ads | default(0) | float) + 
+    (rent | default(0) | float) + 
+    (utility | default(0) | float) 
+%}
+
+
+                    <tr><td>Operating Expenses</td><td class="amt">₹ {{ "{:,.2f}".format(total_operating_expenses) }}</td></tr>
+					
+					<tr><td>total Revenue</td><td class="amt">₹ {{ "{:,.2f}".format((installation_revenue | float))}}</td></tr>
+					
+                    <tr><td>Tax Provision</td><td class="amt">₹ {{ "{:,.2f}".format(((total_sales_value | float | default(0)) * 1.25 * 0.18) - ((total_purchase_value | default(0) | float) * 0.18)) }}</td></tr>
+                </table>
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				{# 1. Calculate Gross Sales and Other Income #}
+{% set gross_sales = (total_sales_value | float | default(0)) * 1.25 %}
+{% set other_income = (installation_revenue | float | default(0)) + (interest | float | default(0)) %}
+
+{# 2. Identify Costs #}
+{% set cogs = (total_sales_value | float | default(0)) %}
+{% set op_expenses = total_operating_expenses %}
+
+{# 3. Calculate Tax Provision (GST Net) #}
+{% set tax_provision = ((gross_sales * 0.18) - ((total_purchase_value | float | default(0)) * 0.18)) %}
+
+{# 4. Final Calculation #}
+{% set net_profit_after_tax = (gross_sales + other_income) - cogs - op_expenses - tax_provision %}
+
+
+				
+				
+				
+				
+				
+                <div class="final-total">
+                    <span>Net Profit After Tax</span>
+                    <span>{{ "₹ {:,.2f}".format(
+    (total_sales_value | float | default(0) * 0.25) 
+    - (total_operating_expenses | float | default(0)) 
+    + (installation_revenue | float | default(0)) 
+    - (
+        (total_sales_value | float | default(0) * 1.25 * 0.18) - 
+        (total_purchase_value | float | default(0) * 0.18)
+    )
+) }}</span>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h2>Balance Sheet <span>(Snapshot)</span></h2>
+                <table>
+				{% set net_operating = ((total_sales_value | default(0) | float) * 0.25) - 
+                       (wages | default(0) | float) - 
+                       (ins | default(0) | float) - 
+                       (ads | default(0) | float) + 
+                       (installation_revenue | default(0) | float) - 
+                       (rent | default(0) | float) - 
+                       (utility | default(0) | float) %}
+
+						{% set total_final = net_operating + (interest | default(0) | float) %}
+				{% set final_net_profit = (total_final | float) - (interests | float) %}
+                    <tr><td>Capital Account</td><td class="amt">{{ "{:,.2f}".format((capital_val|float(0) - draw_val|float(0)) + final_net_profit|float(0)) }}</td></tr>
+                    <tr><td>Fixed Assets</td><td class="amt">{{ "{:,.2f}".format(total_val | float) }}</td></tr>
+                    <tr><td>Cash + bank </td><td class="amt">
+					
+					
+					
+{% set total_inflow = (cash_val|float) + (bank_val|float) + (total_sales_value|float * 1.25) + (installation_revenue|float) + (interest|float) %}
+
+{% set total_outflow = (interests|float) + (draw_val|float) + (ads|float) + (total_val|float) + (ins|float) + (wages|float) + (rent|float) + (utility|float) + (total_purchase_value|float) %}
+
+{{ "{:,.2f}".format(total_inflow - total_outflow) }}
+					
+					</td></tr>
+                    
+                    <tr><td></td><td class="amt"></td></tr>
+					<tr><td></td><td class="amt"></td></tr>
+					<tr><td></td><td class="amt"></td></tr>
+					<tr><td></td><td class="amt"></td></tr>
+                </table>
+                </table>
+				
+				
+				
+				
+				
+				
+				{# 1. Calculate Capital Balance (Opening + Profit - Drawings) #}
+{% set capital_balance = (capital_val|float(0) - draw_val|float(0)) + final_net_profit|float(0) %}
+
+{# 2. Identify Fixed Assets #}
+{% set fixed_assets = total_val|float(0) %}
+
+{# 3. Calculate Net Liquid Cash (Inflows - Outflows) #}
+{% set total_inflow = (cash_val|float(0)) + (bank_val|float(0)) + (total_sales_value|float(0) * 1.25) + (installation_revenue|float(0)) + (interest|float(0)) %}
+{% set total_outflow = (interests|float(0)) + (draw_val|float(0)) + (ads|float(0)) + (total_val|float(0)) + (ins|float(0)) + (wages|float(0)) + (rent|float(0)) + (utility|float(0)) + (total_purchase_value|float(0)) %}
+{% set net_cash = total_inflow - total_outflow %}
+
+{# 4. The Sum of Three #}
+
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+                <div class="final-total">
+                    <span>Total Asset Value</span>
+                    <span>₹ {{ "{:,.2f}".format(capital_balance + fixed_assets + net_cash) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn-print" onclick="window.print()">Download PDF Report</button>
+        </div>
+    </div>
+
+    <script>
+        // Real-time Master Clock
+        function startTime() {
+            const today = new Date();
+            let h = today.getHours(), m = today.getMinutes(), s = today.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            document.getElementById('clock').innerHTML = h + ":" + m + ":" + s + " " + ampm;
+            setTimeout(startTime, 1000);
+        }
+    </script>
+</body>
+</html>
